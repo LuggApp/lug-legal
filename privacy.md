@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 9 October 2026**
+**Last updated: 29 December 2026**
 
 This policy explains what information Lug collects, why, and what we do with it.
 
@@ -79,9 +79,10 @@ If your account was never suspended or banned, no device identifier is retained 
 - **Other users** can see your display name, avatar, ratings, and any Lugs you post, including a Lug's approximate location on the map. Chat messages are visible only to the people taking part in that Lug's chat.
 - **We** can access data stored in the app in order to operate it, investigate reports, and enforce our guidelines. If a conversation is reported, we may review it to investigate the report.
 - **Supabase**, our database and hosting provider, stores this data on our behalf.
-- **OpenAI** receives text you post (Lug descriptions, chat messages, display names) for automated moderation screening. It is used only to check the content against safety categories.
-- **Expo** handles push notification delivery if you have enabled notifications.
+- **OpenAI** receives text you post (Lug titles and descriptions, chat messages, display names) for automated moderation screening. It is used only to check the content against safety categories.
+- **Expo** handles push notification delivery if you have enabled notifications. This includes the text shown in the notification, such as part of a chat message.
 - **Resend** delivers safety-report alert emails to us. These emails contain the details of the report.
+- **Apple** receives map locations, including yours, to look up suburb names.
 
 We do not sell your information. We do not share it for advertising.
 
