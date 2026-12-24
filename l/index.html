@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFF5FA">
+<title>A Lug near you</title>
+<meta property="og:title" content="A Lug near you">
+<meta property="og:description" content="Someone nearby could use a hand. Open it in Lug.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://luggapp.github.io/lug-legal/l/pictures/other.png">
+<style>
+@font-face { font-family: LugRound; font-weight: 700; src: url(LugRound-Bold.ttf); font-display: swap; }
+@font-face { font-family: LugRound; font-weight: 800; src: url(LugRound-ExtraBold.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: #FFF5FA; color: #3A0F3B; font: 700 17px/1.4 LugRound, system-ui, sans-serif; text-align: center; }
+main { width: 100%; max-width: 400px; }
+.card { background: #fff; border-radius: 28px; padding: 24px; box-shadow: 0 8px 28px rgba(58, 15, 59, .1); }
+.picture { width: 132px; height: 132px; margin: 0 auto 16px; border-radius: 28px; display: grid; place-items: center; background: #FFECAE; }
+.picture img { width: 88px; height: 88px; }
+h1 { margin: 0; font-size: 27px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+p { margin: 8px 0 0; }
+#price { color: #0C7A4B; }
+a.button { display: block; margin-top: 16px; padding: 15px 20px; border-radius: 20px; font-size: 18px; font-weight: 800; text-decoration: none; }
+#store { background: #CC1059; color: #fff; }
+#open { background: #FBE9F2; color: #3A0F3B; }
+a:focus-visible { outline: 3px solid #3A0F3B; outline-offset: 3px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="picture" id="tint"><img id="picture" src="pictures/other.png" alt="" width="88" height="88"></div>
+    <h1 id="title">Someone shared a Lug with you</h1>
+    <p id="price" hidden></p>
+    <p id="detail">Lug is for asking people nearby for a hand, or lending one.</p>
+  </div>
+  <a class="button" id="store" href="https://apps.apple.com/app/id6812903428">Get Lug on the App Store</a>
+  <a class="button" id="open" href="#" hidden>I have Lug, open it</a>
+  <p>No sign-up needed.</p>
+</main>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get("id") || "";
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return;
+
+  function show(name, text) {
+    var el = document.getElementById(name);
+    el.textContent = text;
+    el.hidden = !text;
+  }
+
+  var open = document.getElementById("open");
+  open.href = "walkingdeliveryapp:///l/" + id;
+  open.hidden = false;
+
+  var tints = { errands: "#FFE5DA", for_sale: "#FFDFBB", ride: "#FFD7E9", home: "#FFD2C6", pet: "#EBDAFF", learning: "#DBE0FF", sports: "#C8E7FF", social: "#C3F0DD", other: "#FFECAE" };
+
+  fetch("https://afrcbvewaphjzpragqjv.supabase.co/rest/v1/rpc/get_shared_lug", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: "sb_publishable_zcjTlDFo9ZWZCO0GBg2y4w_zx1H4vI2" },
+    body: JSON.stringify({ p_lug_id: id })
+  }).then(function (response) {
+    if (!response.ok) throw new Error("status " + response.status);
+    return response.json();
+  }).then(function (lug) {
+    if (!lug || !lug.open) {
+      show("title", "This Lug has been taken or has finished");
+      show("detail", "There may be others near you.");
+      return;
+    }
+    var gathering = lug.type === "gathering";
+    show("title", lug.title);
+    show("price", lug.is_free ? "Free" : "$" + (lug.payout % 1 ? lug.payout.toFixed(2) : lug.payout));
+    var parts = [gathering
+      ? lug.spots_left + (lug.spots_left === 1 ? " spot left" : " spots left")
+      : lug.category === "for_sale" ? "For sale nearby" : "Someone nearby needs a hand"];
+    if (lug.starts_at) {
+      parts.push(new Date(lug.starts_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }));
+    }
+    show("detail", parts.join(" · "));
+    if (tints[lug.category]) {
+      document.getElementById("tint").style.background = tints[lug.category];
+      document.getElementById("picture").src = "pictures/" + lug.category + ".png";
+    }
+  }).catch(function () { /* The page already says enough without it. */ });
+})();
+</script>
+</body>
+</html>
